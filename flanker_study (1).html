@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention & Reading Study — Mt. SAC Psychology</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --border: #dddbd4;
+    --text: #1a1916;
+    --text-muted: #6b6960;
+    --accent: #2a52a0;
+    --accent-light: #e8edf7;
+    --success: #1e6b3a;
+    --danger: #b53a2a;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --radius: 6px;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .page-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .site-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-header .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .site-header .logo-mark svg { width: 18px; height: 18px; fill: white; }
+
+  .site-header .org {
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+  }
+
+  h2 {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    color: var(--text-muted);
+    margin-bottom: 0.9rem;
+    font-size: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group:last-child { margin-bottom: 0; }
+
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  select, input[type=number], input[type=text] {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-family: var(--font);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  select:focus, input:focus { border-color: var(--accent); }
+
+  .error-msg {
+    font-size: 12px;
+    color: var(--danger);
+    margin-top: 4px;
+    display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  .likert-wrap { overflow-x: auto; }
+
+  table.likert {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 480px;
+  }
+
+  table.likert thead th {
+    font-weight: 400;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 4px 6px 8px;
+    font-size: 12px;
+  }
+
+  table.likert thead th:first-child { text-align: left; width: 35%; }
+
+  table.likert tbody tr { border-top: 1px solid var(--border); }
+  table.likert tbody tr:first-child { border-top: none; }
+
+  table.likert td {
+    padding: 8px 6px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  table.likert td:first-child { text-align: left; color: var(--text); }
+  table.likert input[type=radio] { cursor: pointer; accent-color: var(--accent); width: 16px; height: 16px; }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-family: var(--font);
+    font-weight: 500;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--bg); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #1e3e7a; border-color: #1e3e7a; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Flanker Task */
+  .task-wrap { display: none; }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.2s;
+    width: 0%;
+  }
+
+  .trial-counter {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 72px;
+    text-align: right;
+  }
+
+  .arena {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    letter-spacing: 10px;
+    color: var(--text);
+    user-select: none;
+    margin: 1rem 0;
+    font-family: var(--font);
+  }
+
+  .fixation {
+    font-size: 26px;
+    color: var(--text-muted);
+    letter-spacing: 0;
+  }
+
+  .feedback {
+    text-align: center;
+    height: 22px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .feedback.correct { color: var(--success); }
+  .feedback.wrong { color: var(--danger); }
+
+  .key-legend {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 1rem 0;
+  }
+
+  .key-pill {
+    font-size: 12px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    background: var(--surface);
+  }
+
+  /* Thank you screen */
+  .thankyou-icon {
+    width: 56px; height: 56px;
+    background: #e6f2ec;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .thankyou-icon svg { width: 28px; height: 28px; stroke: var(--success); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .submit-status {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-family: var(--mono);
+  }
+
+  /* Warning banner */
+  .warn-banner {
+    background: #fdf3e3;
+    border: 1px solid #f0c98a;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #7a5010;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .warn-banner.visible { display: block; }
+
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="site-header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3"/><circle cx="10" cy="10" r="7" fill="none" stroke="white" stroke-width="1.5"/></svg>
+    </div>
+    <div>
+      <div style="font-weight:500;font-size:14px">Attention &amp; Reading Study</div>
+      <div class="org">Mt. San Antonio College · Department of Psychology</div>
+    </div>
+  </header>
+
+  <!-- ─── SCREEN 1: CONSENT ─────────────────────────────── -->
+  <div id="s-consent" class="screen active">
+    <h1>Informed Consent</h1>
+    <p>Please read this carefully before participating.</p>
+
+    <div class="card">
+      <p style="color:var(--text)"><strong style="font-weight:500">Purpose.</strong> This study investigates whether your reading background influences visual attention. You will complete a background questionnaire followed by a computerised attention task using arrow stimuli (the Flanker Task).</p>
+      <hr class="divider">
+      <p style="color:var(--text)"><strong style="font-weight:500">Time.</strong> Approximately 15–20 minutes.</p>
+      <p style="color:var(--text)"><strong style="font-weight:500">Risks.</strong> Minimal — you may experience mild eye strain or mental fatigue.</p>
+      <p style="color:var(--text)"><strong style="font-weight:500">Confidentiality.</strong> Your responses are completely anonymous. No personally identifiable information is collected. Data is stored securely and used only for research purposes.</p>
+      <p style="color:var(--text)"><strong style="font-weight:500">Voluntary participation.</strong> Participation is entirely voluntary. You may withdraw at any time by closing this page. There are no penalties for withdrawing.</p>
+      <p style="color:var(--text); margin-bottom:0"><strong style="font-weight:500">Eligibility.</strong> You must be between 18 and 30 years old to participate.</p>
+    </div>
+
+    <p>By clicking "I agree and continue" you confirm you are 18–30 years old and consent to participate voluntarily.</p>
+    <button class="btn btn-primary" onclick="showScreen('s-demo')">I agree and continue →</button>
+  </div>
+
+  <!-- ─── SCREEN 2: QUESTIONNAIRE ───────────────────────── -->
+  <div id="s-demo" class="screen">
+    <h1>Background questionnaire</h1>
+    <p>Answer all questions honestly. This takes about 3 minutes and must be completed before the attention task.</p>
+
+    <div class="card">
+      <h2>Basic information</h2>
+      <div class="form-group">
+        <label class="field-label">Age</label>
+        <input type="number" id="q-age" min="18" max="30" placeholder="Enter your age (18–30)">
+        <div class="error-msg" id="err-age">Please enter a valid age between 18 and 30.</div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Gender</label>
+        <select id="q-gender">
+          <option value="">— select —</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Non-binary / gender diverse</option>
+          <option>Prefer not to say</option>
+        </select>
+        <div class="error-msg" id="err-gender">Please select an option.</div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Primary reading language</label>
+        <select id="q-lang">
+          <option value="">— select —</option>
+          <option value="chinese">Chinese (Mandarin / Cantonese — character-based)</option>
+          <option value="english">English (alphabetic)</option>
+          <option value="other">Other</option>
+        </select>
+        <div class="error-msg" id="err-lang">This study requires Chinese or English as your primary language.</div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Years of formal reading experience in your primary language</label>
+        <input type="number" id="q-years" min="0" max="50" placeholder="e.g. 14">
+        <div class="error-msg" id="err-years">Please enter the number of years.</div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">How often do you read (books, articles, etc.) in your primary language?</label>
+        <select id="q-freq">
+          <option value="">— select —</option>
+          <option>Daily</option>
+          <option>Several times a week</option>
+          <option>Once a week</option>
+          <option>Less than once a week</option>
+        </select>
+        <div class="error-msg" id="err-freq">Please select an option.</div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Do you have any known color vision deficiency (color blindness)?</label>
+        <select id="q-color">
+          <option value="">— select —</option>
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+          <option value="unknown">Unsure</option>
+        </select>
+        <div class="error-msg" id="err-color">Please select an option.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Reading proficiency — primary language</h2>
+      <p>Rate yourself honestly on each item using the 5-point scale.</p>
+      <div class="likert-wrap">
+        <table class="likert" id="tbl-primary">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>1<br><span style="font-size:11px">Very poor</span></th>
+              <th>2<br><span style="font-size:11px">Poor</span></th>
+              <th>3<br><span style="font-size:11px">Moderate</span></th>
+              <th>4<br><span style="font-size:11px">Proficient</span></th>
+              <th>5<br><span style="font-size:11px">Native-adjacent</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="error-msg" id="err-prof-primary">Please rate all items above.</div>
+    </div>
+
+    <div class="card">
+      <h2>Reading proficiency — secondary language</h2>
+      <p>If you have any experience reading in a second language (English or Chinese), rate yourself below. If you have no experience at all, select 1 for each item.</p>
+      <div class="likert-wrap">
+        <table class="likert" id="tbl-secondary">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>1<br><span style="font-size:11px">Very poor</span></th>
+              <th>2<br><span style="font-size:11px">Poor</span></th>
+              <th>3<br><span style="font-size:11px">Moderate</span></th>
+              <th>4<br><span style="font-size:11px">Proficient</span></th>
+              <th>5<br><span style="font-size:11px">Native-adjacent</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="error-msg" id="err-prof-secondary">Please rate all items above.</div>
+    </div>
+
+    <div id="warn-bilingual" class="warn-banner">
+      Note: Your secondary language proficiency is above the threshold (score &gt; 2). Your data will be flagged as potentially bilingual and may be excluded from the main analysis.
+    </div>
+    <div id="warn-proficiency" class="warn-banner">
+      Note: Your primary language proficiency appears below the minimum threshold (score &lt; 3). You may continue, but your data may be excluded from analysis.
+    </div>
+
+    <button class="btn btn-primary" onclick="submitDemo()">Continue to practice task →</button>
+  </div>
+
+  <!-- ─── SCREEN 3: PRACTICE ────────────────────────────── -->
+  <div id="s-practice" class="screen">
+    <h1>Practice — 10 trials</h1>
+    <p>A row of 5 arrows will appear. <strong style="font-weight:500;color:var(--text)">Respond to the center arrow only</strong> — press the left or right arrow key on your keyboard to match its direction. Ignore the surrounding arrows. Respond as quickly and accurately as you can.</p>
+
+    <div class="key-legend">
+      <div class="key-pill">← Left arrow key = center arrow pointing left</div>
+      <div class="key-pill">→ Right arrow key = center arrow pointing right</div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-start-practice" onclick="startPhase('practice')">Begin practice →</button>
+
+    <div class="task-wrap" id="wrap-practice">
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="prog-practice"></div></div>
+        <div class="trial-counter" id="ctr-practice">0 / 10</div>
+      </div>
+      <div class="arena" id="arena-practice"><span class="fixation">+</span></div>
+      <div class="feedback" id="fb-practice"></div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 4: BLOCK 1 ─────────────────────────────── -->
+  <div id="s-block1" class="screen">
+    <h1>Block 1 of 2</h1>
+    <p>60 trials. Same rules as practice — respond to the <strong style="font-weight:500;color:var(--text)">center arrow</strong> only, as quickly and accurately as possible. You will have a short break after this block.</p>
+    <div class="key-legend">
+      <div class="key-pill">← Left</div>
+      <div class="key-pill">→ Right</div>
+    </div>
+    <button class="btn btn-primary" onclick="startPhase('block1')">Begin block 1 →</button>
+    <div class="task-wrap" id="wrap-block1">
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="prog-block1"></div></div>
+        <div class="trial-counter" id="ctr-block1">0 / 60</div>
+      </div>
+      <div class="arena" id="arena-block1"><span class="fixation">+</span></div>
+      <div class="feedback" id="fb-block1"></div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 5: BREAK ───────────────────────────────── -->
+  <div id="s-break" class="screen">
+    <h1>Short break</h1>
+    <p>Block 1 is complete. Take a moment to rest — blink, stretch, look away from the screen. Block 2 has the same 60 trials.</p>
+    <button class="btn btn-primary" onclick="showScreen('s-block2')">I'm ready — begin block 2 →</button>
+  </div>
+
+  <!-- ─── SCREEN 6: BLOCK 2 ─────────────────────────────── -->
+  <div id="s-block2" class="screen">
+    <h1>Block 2 of 2</h1>
+    <p>Final 60 trials. Same instructions as before.</p>
+    <div class="key-legend">
+      <div class="key-pill">← Left</div>
+      <div class="key-pill">→ Right</div>
+    </div>
+    <button class="btn btn-primary" onclick="startPhase('block2')">Begin block 2 →</button>
+    <div class="task-wrap" id="wrap-block2">
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="prog-block2"></div></div>
+        <div class="trial-counter" id="ctr-block2">0 / 60</div>
+      </div>
+      <div class="arena" id="arena-block2"><span class="fixation">+</span></div>
+      <div class="feedback" id="fb-block2"></div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 7: THANK YOU ───────────────────────────── -->
+  <div id="s-thankyou" class="screen">
+    <div class="thankyou-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h1>Thank you for participating!</h1>
+    <p>Your responses have been submitted. The study is now complete — you may close this page.</p>
+    <p>If you have any questions about this research, please contact the study team at Mt. San Antonio College, Department of Psychology.</p>
+    <p class="submit-status" id="submit-status">Submitting data...</p>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<script>
+// ─────────────────────────────────────────────────
+// CONFIGURATION — paste your Apps Script URL here
+// ─────────────────────────────────────────────────
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyO29dT2zprDS2J2hV1S_Dhjkbc8ZxuQutBmav3TM3oUXL6yDc4UVZG6u8GfBNE6uY7bg/exec";
+
+// ─────────────────────────────────────────────────
+// LIKERT SETUP
+// ─────────────────────────────────────────────────
+const LIKERT_ITEMS = [
+  "Reading speed with full comprehension",
+  "Understanding complex or dense text",
+  "Recognising unfamiliar words from context",
+  "Reading aloud fluently"
+];
+
+function buildLikert(tbodyId, prefix) {
+  const tbody = document.querySelector(`#${tbodyId} tbody`);
+  LIKERT_ITEMS.forEach((item, i) => {
+    const tr = document.createElement('tr');
+    let html = `<td>${item}</td>`;
+    for (let v = 1; v <= 5; v++) {
+      html += `<td><input type="radio" name="${prefix}_${i}" value="${v}"></td>`;
+    }
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+}
+
+buildLikert('tbl-primary', 'pri');
+buildLikert('tbl-secondary', 'sec');
+
+// ─────────────────────────────────────────────────
+// SCREEN NAVIGATION
+// ─────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ─────────────────────────────────────────────────
+// QUESTIONNAIRE VALIDATION
+// ─────────────────────────────────────────────────
+let demoData = {};
+
+function getLikertScores(prefix) {
+  const scores = [];
+  for (let i = 0; i < LIKERT_ITEMS.length; i++) {
+    const sel = document.querySelector(`input[name="${prefix}_${i}"]:checked`);
+    if (sel) scores.push(parseInt(sel.value));
+  }
+  return scores;
+}
+
+function submitDemo() {
+  let valid = true;
+
+  const age = parseInt(document.getElementById('q-age').value);
+  const ageErr = document.getElementById('err-age');
+  if (!age || age < 18 || age > 30) { ageErr.classList.add('visible'); valid = false; }
+  else { ageErr.classList.remove('visible'); }
+
+  const gender = document.getElementById('q-gender').value;
+  const genderErr = document.getElementById('err-gender');
+  if (!gender) { genderErr.classList.add('visible'); valid = false; }
+  else { genderErr.classList.remove('visible'); }
+
+  const lang = document.getElementById('q-lang').value;
+  const langErr = document.getElementById('err-lang');
+  if (!lang || lang === 'other') { langErr.classList.add('visible'); valid = false; }
+  else { langErr.classList.remove('visible'); }
+
+  const years = document.getElementById('q-years').value;
+  const yearsErr = document.getElementById('err-years');
+  if (!years || years < 0) { yearsErr.classList.add('visible'); valid = false; }
+  else { yearsErr.classList.remove('visible'); }
+
+  const freq = document.getElementById('q-freq').value;
+  const freqErr = document.getElementById('err-freq');
+  if (!freq) { freqErr.classList.add('visible'); valid = false; }
+  else { freqErr.classList.remove('visible'); }
+
+  const colorVision = document.getElementById('q-color').value;
+  const colorErr = document.getElementById('err-color');
+  if (!colorVision) { colorErr.classList.add('visible'); valid = false; }
+  else { colorErr.classList.remove('visible'); }
+
+  const primaryScores = getLikertScores('pri');
+  const primErr = document.getElementById('err-prof-primary');
+  if (primaryScores.length < LIKERT_ITEMS.length) { primErr.classList.add('visible'); valid = false; }
+  else { primErr.classList.remove('visible'); }
+
+  const secondaryScores = getLikertScores('sec');
+  const secErr = document.getElementById('err-prof-secondary');
+  if (secondaryScores.length < LIKERT_ITEMS.length) { secErr.classList.add('visible'); valid = false; }
+  else { secErr.classList.remove('visible'); }
+
+  if (!valid) return;
+
+  const primaryAvg = primaryScores.reduce((a,b)=>a+b,0) / primaryScores.length;
+  const secondaryAvg = secondaryScores.reduce((a,b)=>a+b,0) / secondaryScores.length;
+
+  document.getElementById('warn-proficiency').classList.toggle('visible', primaryAvg < 3);
+  document.getElementById('warn-bilingual').classList.toggle('visible', secondaryAvg > 2);
+
+  demoData = {
+    timestamp: new Date().toISOString(),
+    age, gender,
+    primary_language: lang,
+    years_reading: parseInt(years),
+    reading_frequency: freq,
+    color_vision: colorVision,
+    primary_proficiency_avg: Math.round(primaryAvg * 100) / 100,
+    primary_proficiency_items: primaryScores,
+    secondary_proficiency_avg: Math.round(secondaryAvg * 100) / 100,
+    secondary_proficiency_items: secondaryScores,
+    flagged_low_primary: primaryAvg < 3,
+    flagged_bilingual: secondaryAvg > 2
+  };
+
+  showScreen('s-practice');
+}
+
+// ─────────────────────────────────────────────────
+// FLANKER TASK ENGINE
+// ─────────────────────────────────────────────────
+const PHASE_CONFIG = {
+  practice: { n: 10, next: 's-block1', arenaId: 'arena-practice', progId: 'prog-practice', ctrId: 'ctr-practice', fbId: 'fb-practice', wrapId: 'wrap-practice', btnId: 'btn-start-practice', record: false },
+  block1:   { n: 60, next: 's-break',  arenaId: 'arena-block1',   progId: 'prog-block1',   ctrId: 'ctr-block1',   fbId: 'fb-block1',   wrapId: 'wrap-block1',   btnId: null, record: true },
+  block2:   { n: 60, next: 's-thankyou', arenaId: 'arena-block2', progId: 'prog-block2',   ctrId: 'ctr-block2',   fbId: 'fb-block2',   wrapId: 'wrap-block2',   btnId: null, record: true }
+};
+
+let allTrialData = [];
+let currentPhase = null;
+let currentTrials = [];
+let currentIdx = 0;
+let trialStartTime = 0;
+let waitingForResponse = false;
+let fixTimer = null;
+let interTrialTimer = null;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildTrials(n) {
+  const types = ['congruent', 'incongruent', 'neutral'];
+  const perType = Math.floor(n / 3);
+  let trials = [];
+  types.forEach(type => {
+    for (let i = 0; i < perType; i++) {
+      trials.push({ type, direction: Math.random() < 0.5 ? 'left' : 'right' });
+    }
+  });
+  // fill remainder
+  while (trials.length < n) {
+    trials.push({ type: types[trials.length % 3], direction: Math.random() < 0.5 ? 'left' : 'right' });
+  }
+  return shuffle(trials);
+}
+
+function getArrowDisplay(trial) {
+  const C = trial.direction === 'left' ? '←' : '→';
+  let F;
+  if (trial.type === 'congruent') F = C;
+  else if (trial.type === 'incongruent') F = (trial.direction === 'left' ? '→' : '←');
+  else F = '▬';
+  return `${F} ${F} ${C} ${F} ${F}`;
+}
+
+function startPhase(phase) {
+  currentPhase = phase;
+  const cfg = PHASE_CONFIG[phase];
+  currentTrials = buildTrials(cfg.n);
+  currentIdx = 0;
+
+  const wrap = document.getElementById(cfg.wrapId);
+  wrap.style.display = 'block';
+  if (cfg.btnId) document.getElementById(cfg.btnId).style.display = 'none';
+
+  nextTrial();
+}
+
+function nextTrial() {
+  const cfg = PHASE_CONFIG[currentPhase];
+  if (currentIdx >= currentTrials.length) { endPhase(); return; }
+
+  const pct = (currentIdx / currentTrials.length * 100).toFixed(1);
+  document.getElementById(cfg.progId).style.width = pct + '%';
+  document.getElementById(cfg.ctrId).textContent = `${currentIdx} / ${currentTrials.length}`;
+
+  const arena = document.getElementById(cfg.arenaId);
+  arena.innerHTML = '<span class="fixation">+</span>';
+  const fb = document.getElementById(cfg.fbId);
+  fb.textContent = '';
+  fb.className = 'feedback';
+
+  waitingForResponse = false;
+  const jitter = 450 + Math.random() * 350;
+
+  fixTimer = setTimeout(() => {
+    arena.textContent = getArrowDisplay(currentTrials[currentIdx]);
+    trialStartTime = performance.now();
+    waitingForResponse = true;
+  }, jitter);
+}
+
+function endPhase() {
+  const cfg = PHASE_CONFIG[currentPhase];
+  document.getElementById(cfg.progId).style.width = '100%';
+  document.getElementById(cfg.ctrId).textContent = `${cfg.n} / ${cfg.n}`;
+  const arena = document.getElementById(cfg.arenaId);
+  arena.innerHTML = '<span style="font-size:18px;color:var(--text-muted)">✓ Complete</span>';
+  waitingForResponse = false;
+  currentPhase = null;
+
+  if (cfg.next === 's-thankyou') {
+    setTimeout(() => {
+      showScreen('s-thankyou');
+      submitResults();
+    }, 600);
+  } else {
+    setTimeout(() => showScreen(cfg.next), 600);
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (!waitingForResponse || !currentPhase) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+
+  const rt = Math.round(performance.now() - trialStartTime);
+  const trial = currentTrials[currentIdx];
+  const response = e.key === 'ArrowLeft' ? 'left' : 'right';
+  const correct = response === trial.direction;
+  const cfg = PHASE_CONFIG[currentPhase];
+
+  waitingForResponse = false;
+  clearTimeout(fixTimer);
+
+  if (cfg.record) {
+    allTrialData.push({
+      phase: currentPhase,
+      trial_num: currentIdx + 1,
+      type: trial.type,
+      direction: trial.direction,
+      response,
+      correct,
+      rt
+    });
+  }
+
+  const fb = document.getElementById(cfg.fbId);
+  fb.textContent = correct ? '✓' : '✗';
+  fb.className = 'feedback ' + (correct ? 'correct' : 'wrong');
+
+  currentIdx++;
+  interTrialTimer = setTimeout(nextTrial, 280);
+});
+
+// ─────────────────────────────────────────────────
+// RESULTS CALCULATION
+// ─────────────────────────────────────────────────
+function calcStats() {
+  const valid = allTrialData.filter(d => d.correct && d.rt >= 200 && d.rt <= 1500);
+  const all   = allTrialData;
+  const types = ['congruent', 'incongruent', 'neutral'];
+  const stats = {};
+
+  types.forEach(t => {
+    const vRows = valid.filter(d => d.type === t);
+    const aRows = all.filter(d => d.type === t);
+    const meanRT = vRows.length ? Math.round(vRows.reduce((s,d)=>s+d.rt,0)/vRows.length) : null;
+    const acc = aRows.length ? Math.round(aRows.filter(d=>d.correct).length / aRows.length * 100) : null;
+    stats[t] = { n_total: aRows.length, n_valid: vRows.length, mean_rt_ms: meanRT, accuracy_pct: acc };
+  });
+
+  const interference = (stats.incongruent.mean_rt_ms !== null && stats.congruent.mean_rt_ms !== null)
+    ? stats.incongruent.mean_rt_ms - stats.congruent.mean_rt_ms : null;
+
+  const overallAcc = all.length ? Math.round(all.filter(d=>d.correct).length / all.length * 100) : null;
+
+  return { by_condition: stats, flanker_interference_ms: interference, overall_accuracy_pct: overallAcc };
+}
+
+// ─────────────────────────────────────────────────
+// DATA SUBMISSION
+// ─────────────────────────────────────────────────
+function submitResults() {
+  const statusEl = document.getElementById('submit-status');
+  const performance = calcStats();
+
+  const payload = {
+    participant: demoData,
+    performance,
+    raw_trials: allTrialData
+  };
+
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "PASTE_YOUR_APPS_SCRIPT_URL_HERE") {
+    statusEl.textContent = "⚠ No submission URL configured. Contact the researcher.";
+    console.log("STUDY DATA (copy this):", JSON.stringify(payload, null, 2));
+    return;
+  }
+
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    statusEl.textContent = "✓ Data submitted successfully.";
+  })
+  .catch(err => {
+    statusEl.textContent = "⚠ Submission error. Please contact the researcher.";
+    console.error(err);
+  });
+}
+</script>
+</body>
+</html>
